@@ -2,10 +2,9 @@
 
 1. Install [fzf](https://github.com/junegunn/fzf)
 2. Add the following shell function to your `.zshrc`
-3. Reload your shell and now you can use `run_cmd` or `r` to select which command to run from package.json scripts or makefile
+3. Reload your shell and now you can use `select_and_run` or an optional alias to select which command to run from package.json scripts or makefile
 
 ```
-
 select_and_run() {
 	# Ensure fzf is installed
 	if ! command -v fzf &>/dev/null; then
@@ -67,7 +66,12 @@ select_and_run() {
 
 	# 4. Feed into 100% height fzf
 	local selected
-	selected=$(echo "$choices" | sort -u | fzf --height 100% --reverse --header "Select a command to stage:")
+	selected=$(echo "$choices" | sort -u | fzf --multi --no-mouse --height 100% --reverse --header "Select commands to stage (Tab to multi-select, Enter to confirm):")
+
+	# Join multiple selections (in selection order) with &&
+	if [[ -n "$selected" ]]; then
+		selected=$(printf '%s\n' "$selected" | awk 'NR>1{printf " && "} {printf "%s", $0}')
+	fi
 
 	# 5. Insert into the shell prompt instead of executing
 	if [[ -n "$selected" ]]; then
@@ -85,7 +89,11 @@ select_and_run() {
 		fi
 	fi
 }
+```
 
-# Optional alias
+
+# # Optional alias
+
+```
 alias r=select_and_run
 ```
